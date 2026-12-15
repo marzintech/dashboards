@@ -1,0 +1,23 @@
+
+name: Sincronizar Azure DevOps
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  testar-conexao:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Testar conexão com Azure
+        env:
+          AZURE_PAT: ${{ secrets.AZURE_DEVOPS_PAT }}
+        run: |
+          curl --fail --silent --show-error \
+            --user ":${AZURE_PAT}" \
+            --output /dev/null \
+            "https://dev.azure.com/ISTEO/Torre%20de%20IA%20SENAI/_apis/wit/workitems/12762?api-version=7.1"
+          echo "Conexao com Azure realizada com sucesso!"
