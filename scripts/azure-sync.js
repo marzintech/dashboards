@@ -66,9 +66,9 @@ async function main() {
           'System.LinkTypes.Hierarchy-Forward'
         ) continue;
 
-        const match = relation.url.match(
-          /\/workitems\/(\d+)\/?(?:\?.*)?$/
-        );
+        const match = String(relation.url || '').match(
+  /\/workitems\/(\d+)\/?(?:\?.*)?$/i
+);
 
         if (!match) throw new Error('Vinculo invalido.');
 
