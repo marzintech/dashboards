@@ -3,13 +3,28 @@ name: Sincronizar Azure DevOps
 
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '*/5 * * * *'
+  push:
+    branches: [main]
 
 permissions:
   contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: azure-dashboard-pages
+  cancel-in-progress: false
 
 jobs:
   sincronizar:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
       - name: Baixar repositorio
@@ -28,3 +43,20 @@ jobs:
       - name: Validar arquivo JSON
         run: |
           node -e "const d=require('./dados.json'); if(d.id!==12762 || !Array.isArray(d.items)) process.exit(1); console.log('JSON validado. Total de itens: '+d.items.length)"
+
+      - name: Configurar GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Preparar arquivos publicos
+        run: |
+          mkdir -p public
+          cp index.html dados.json public/
+
+      - name: Preparar publicacao
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+      - name: Publicar dashboard
+        id: deployment
+        uses: actions/deploy-pages@v4
